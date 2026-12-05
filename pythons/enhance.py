@@ -82,7 +82,8 @@ def main_with_token(parent_folder_path, output_folder_path, model_type_param, en
         img_file_name = os.path.basename(image_path)
 
         # output definition
-        output_file_name = img_file_name.replace(".png", "") + "_up.png"
+        #output_file_name = img_file_name.replace(".png", "") + "_up.png"
+        output_file_name = img_file_name
         output_file_path = os.path.join(output_folder_path, output_file_name)
 
         comment = json.loads(img_info.get("Comment", "{}"))

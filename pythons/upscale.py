@@ -44,7 +44,7 @@ async def upscale_images(parent_folder_path: str):
             try:
                 img_file_name = os.path.basename(image_path)
                 stem = os.path.splitext(img_file_name)[0]
-                output_file_name = f"{stem}_up.png"
+                output_file_name = f"{stem}.png"
                 output_file_path = os.path.join(parent_folder_path, output_file_name)
 
                 print(f"Processing: {img_file_name} -> {output_file_name}")
@@ -93,6 +93,30 @@ async def upscale_images(parent_folder_path: str):
                 print(f"Error processing {image_path}: {e}")
 
 
+def upscale_images_without_novelai(parent_folder_path: str):
+    target_folder_path = os.path.join(parent_folder_path, "_01_base")
+    image_path_list = glob.glob(os.path.join(target_folder_path, "*"))
+
+    if not image_path_list:
+        print(f"No images found in: {target_folder_path}")
+        return
+
+    print(f"Found {len(image_path_list)} images. Scale = {SCALE}")
+
+    for image_path in image_path_list:
+        img_file_name = os.path.basename(image_path)
+        stem = os.path.splitext(img_file_name)[0]
+        output_file_name = f"{stem}.png"
+        output_file_path = os.path.join(parent_folder_path, output_file_name)
+
+        print(f"Processing: {img_file_name} -> {output_file_name}")
+
+        # 元画像のサイズ取得
+        with Image.open(image_path) as img:
+            up = img.resize((img.width * 2, img.height * 2), Image.LANCZOS)
+            up.save(output_file_path)
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: python upscale.py <parent_folder_path>")
@@ -106,4 +130,7 @@ if __name__ == "__main__":
     print(f"Model         : {UPSCALE_MODEL}")
     print("=" * 30)
 
-    asyncio.run(upscale_images(parent_folder_path=parent_folder_path))
+    ## With NovelAI
+    #asyncio.run(upscale_images(parent_folder_path=parent_folder_path))
+    ## Without NovelAI
+    upscale_images_without_novelai(parent_folder_path=parent_folder_path)
